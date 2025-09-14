@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control Iatros</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .transcript-bubble { max-width: 80%; padding: 8px 14px; border-radius: 18px; line-height: 1.4; }
+        .bot-bubble { background-color: #f3f4f6; color: #1f2937; align-self: flex-start; border-bottom-left-radius: 4px; }
+        .user-bubble { background-color: #dbeafe; color: #1e40af; align-self: flex-end; border-bottom-right-radius: 4px; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                <h1 class="text-2xl font-bold text-gray-800">Panel de Control Iatros</h1>
+            </div>
+            <div class="text-right"><p class="font-semibold text-gray-700">Dr. Alan Grant</p><p class="text-sm text-gray-500">Cardiología</p></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Nuevas Consultas de Pacientes</h2>
+        <div id="consultations-container" class="space-y-6">
+            <p id="loading-message" class="text-gray-500">Cargando consultas...</p>
+        </div>
+    </main>
+    
+    <!-- START: Firebase Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, query, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBVTiuPrxVGXxXEC6nJyMalQEz1AKVlrcY",
+  authDomain: "iatros-5c9e5.firebaseapp.com",
+  projectId: "iatros-5c9e5",
+  storageBucket: "iatros-5c9e5.firebasestorage.app",
+  messagingSenderId: "290822265386",
+  appId: "1:290822265386:web:dd4541b9a4ac8e81f60153",
+  measurementId: "G-Y77VEPH7ZP"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+      
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY",
+            authDomain: "TU_AUTH_DOMAIN",
+            projectId: "TU_PROJECT_ID",
+            storageBucket: "TU_STORAGE_BUCKET",
+            messagingSenderId: "TU_MESSAGING_SENDER_ID",
+            appId: "TU_APP_ID"
+        };
+        // ----------------------------------------------------
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        // ... (el resto del script de JavaScript va aquí) ...
+        const consultationsContainer = document.getElementById('consultations-container');
+        const loadingMessage = document.getElementById('loading-message');
+        function createConsultationCard(consultationData) { const card = document.createElement('div'); card.className = 'bg-white rounded-xl shadow-md overflow-hidden'; const transcriptHtml = consultationData.transcript.map(message => `<div class="transcript-bubble ${message.sender === 'bot' ? 'bot-bubble' : 'user-bubble'}">${message.text}</div>`).join(''); const date = consultationData.timestamp ? new Date(consultationData.timestamp.seconds * 1000).toLocaleString() : 'Fecha no disponible'; card.innerHTML = `<div class="p-6"><div class="flex justify-between items-center pb-4 border-b"><div><p class="text-sm text-gray-500">ID del Paciente</p><p class="font-bold text-lg text-indigo-600">${consultationData.patientId}</p></div><div class="text-right"><p class="text-sm text-gray-500">Fecha y Hora</p><p class="font-semibold text-gray-800">${date}</p></div></div><div class="mt-4"><h3 class="font-semibold text-gray-800 mb-3">Transcripción de la Conversación</h3><div class="space-y-3 flex flex-col p-4 bg-gray-50 rounded-lg max-h-96 overflow-y-auto">${transcriptHtml}</div></div><div class="mt-6"><h3 class="font-semibold text-gray-800 mb-3">Acciones Rápidas</h3><div class="flex space-x-3"><button class="flex-1 px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">Contactar</button><button class="flex-1 px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300">Archivar</button></div></div></div>`; return card; }
+        const q = query(collection(db, "consultas"), orderBy("timestamp", "desc"));
+        onSnapshot(q, (querySnapshot) => { if (querySnapshot.empty) { loadingMessage.textContent = 'No hay consultas pendientes.'; } else { loadingMessage.style.display = 'none'; consultationsContainer.innerHTML = ''; querySnapshot.forEach((doc) => { const consultationCard = createConsultationCard(doc.data()); consultationsContainer.appendChild(consultationCard); }); } });
+    </script>
+</body>
+</html>
